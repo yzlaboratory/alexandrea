@@ -19,9 +19,6 @@ import {
 import { logout, switchMediaType } from '../auth/authApi';
 import { useSession } from '../auth/SessionContext';
 
-// Exported so CatalogSurfaceRoute (and its test) can validate :mediaType
-// against the same list rather than keeping an independent copy that could
-// silently drift out of sync with the tabs rendered here.
 export const MEDIA_TYPES = ['movies', 'tv', 'books', 'games'] as const;
 const SURFACES = ['catalog', 'watchlist', 'library'] as const;
 
@@ -49,10 +46,6 @@ function isSurface(value: string | undefined): value is Surface {
   return SURFACES.includes(value as Surface);
 }
 
-// This shell also wraps /account (no :mediaType/:surface in that URL at all),
-// plus a stale bookmark or typo could put an unrecognized segment in either
-// param — neither should crash the tabs, so each dimension falls back to a
-// sane default for the *other* tab row's links.
 function AppShell(): ReactNode {
   const params = useParams<{ mediaType: string; surface: string }>();
   const mediaType = params.mediaType;

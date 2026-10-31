@@ -37,15 +37,10 @@ function VerifyPage(): ReactNode {
   );
 }
 
-// Resolving a token on display is a genuine "fetch because shown" Effect (stack.md).
 function TokenVerification({ token }: { token: string }): ReactNode {
   const [outcome, setOutcome] = useState<VerifyOutcome | null>(null);
   const requestedToken = useRef<string | null>(null);
 
-  // verify() spends a single-use token, so the POST must fire exactly once. A
-  // ref dedupes StrictMode's double-invoke (the second call would 410 against
-  // the just-consumed token and wrongly show a rejected link); the in-closure
-  // token also guards against a stale result if the token ever changed.
   useEffect(() => {
     if (requestedToken.current === token) return;
     requestedToken.current = token;
@@ -87,8 +82,6 @@ function VerifiedPanel(): ReactNode {
   );
 }
 
-// Resend needs the address, which a clicked verification link does not carry, so
-// it is collected here.
 function RejectedPanel(): ReactNode {
   const [resend, resendAction, isResending] = useActionState<
     ResendState,

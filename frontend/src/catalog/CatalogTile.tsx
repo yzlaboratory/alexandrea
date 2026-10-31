@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography } from '@mui/material';
 import type { CatalogItem } from './catalogApi';
 
-// One decimal place matches TMDB's own display convention (e.g. "7.8/10").
 export function formatExternalRating(item: CatalogItem): string {
   if (item.externalRating === null) return 'Not yet rated';
   return `${item.externalRating.toFixed(1)}/${item.externalRatingScale.toString()} ${item.provider}`;

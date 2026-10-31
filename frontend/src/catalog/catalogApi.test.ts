@@ -35,7 +35,6 @@ describe('catalogApi', () => {
     const [path, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(path).toBe('/api/catalog/movies?page=3');
     expect(init.credentials).toBe('same-origin');
-    // A GET carries no CSRF header, unlike authApi's state-changing calls.
     expect(init.headers).toBeUndefined();
   });
 
@@ -255,11 +254,6 @@ describe('catalogApi', () => {
   });
 
   it('sends a present-but-empty param when a filter value is explicitly null, distinct from omitted', async () => {
-    // null signals an explicit "clear this filter" (a deselected chip) —
-    // CatalogService must be able to tell this apart from the field being
-    // absent from the filters object entirely (which falls back to
-    // whatever's persisted), so this can never collapse to the same URL as
-    // the "omitted" case above.
     fetchMock.mockResolvedValueOnce(
       response(200, { items: [], page: 1, hasMore: false }),
     );

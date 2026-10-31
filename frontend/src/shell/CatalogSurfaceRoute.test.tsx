@@ -16,8 +16,6 @@ const mockedFetchCatalogPreference = vi.mocked(
   catalogApi.fetchCatalogPreference,
 );
 
-// Test fixture only — the media types under test come from AppShell's
-// own MEDIA_TYPES (imported below), not a hardcoded copy here.
 const EXPECTED_HEADINGS: Record<MediaType, string> = {
   movies: 'Movies catalog',
   tv: 'TV catalog',

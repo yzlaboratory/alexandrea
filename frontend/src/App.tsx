@@ -14,9 +14,6 @@ import AccountPage from './shell/AccountPage';
 import CatalogPlaceholder from './shell/CatalogPlaceholder';
 import CatalogSurfaceRoute from './shell/CatalogSurfaceRoute';
 
-// SessionProvider lives here, not in main.tsx: LoginPage reads it directly
-// (to refresh after a successful login) even though it sits outside
-// RequireAuth, so every route App renders needs it in scope.
 function App(): ReactNode {
   return (
     <SessionProvider>
@@ -33,14 +30,6 @@ function App(): ReactNode {
         />
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
-            {/* Wins the match for every media type's Catalog surface over
-                the generic /:mediaType/:surface route below regardless of
-                declaration order — React Router ranks routes by automatic
-                specificity scoring, and this route's static /catalog
-                segment outscores that route's dynamic :surface segment.
-                CatalogSurfaceRoute itself decides which :mediaType values
-                render the real CatalogPage vs. the generic placeholder,
-                keeping :mediaType a genuine route param either way. */}
             <Route
               path="/:mediaType/catalog"
               element={<CatalogSurfaceRoute />}

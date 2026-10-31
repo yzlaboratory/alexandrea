@@ -10,10 +10,6 @@ vi.mock('./catalogApi', () => ({
 
 const mockedFetchCatalogPage = vi.mocked(catalogApi.fetchCatalogPage);
 
-// jsdom does not implement IntersectionObserver, so CatalogGrid's own module
-// under test can't run without a stand-in. This fake captures the callback
-// each `new IntersectionObserver(...)` call registers, so a test can fire it
-// manually to simulate the sentinel scrolling into view.
 class FakeIntersectionObserver implements IntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
   readonly root = null;
@@ -52,10 +48,6 @@ function item(overrides: Partial<CatalogItem> = {}): CatalogItem {
   };
 }
 
-// Every test in this file that reaches this point has already awaited a
-// render that installs exactly one observer, so a missing one is a real bug
-// worth failing loudly on rather than a possibly-undefined access to thread
-// through every call site.
 function lastObserver(): FakeIntersectionObserver {
   const observer = FakeIntersectionObserver.instances.at(-1);
   if (!observer) throw new Error('No IntersectionObserver was created');
@@ -108,10 +100,6 @@ describe('CatalogGrid', () => {
     render(<CatalogGrid mediaType="movies" />);
     await screen.findByText('Page One Movie');
 
-    // hasMore: false here (a real single-page-then-no-more scenario) — the
-    // back-to-back auto-chaining test below covers the hasMore: true case
-    // deliberately; here that would trigger a further, unmocked fetch this
-    // test isn't about.
     mockedFetchCatalogPage.mockResolvedValueOnce({
       status: 'ok',
       result: {
@@ -123,7 +111,6 @@ describe('CatalogGrid', () => {
     lastObserver().trigger(true);
 
     expect(await screen.findByText('Page Two Movie')).toBeInTheDocument();
-    // The first page's items are still there — appended to, not replaced.
     expect(screen.getByText('Page One Movie')).toBeInTheDocument();
     expect(mockedFetchCatalogPage).toHaveBeenNthCalledWith(
       2,
@@ -137,14 +124,6 @@ describe('CatalogGrid', () => {
   });
 
   it('keeps loading pages back-to-back when the sentinel is still intersecting after a page loads', async () => {
-    // IntersectionObserver only ever fires on a threshold-crossing
-    // transition (per spec/MDN) — it never fires again for "stayed
-    // visible, nothing changed." If a loaded page doesn't push the
-    // sentinel out of view (e.g. it's short, or the viewport is tall),
-    // waiting on the observer for the next page would stall forever. This
-    // simulates exactly one real intersection event and expects the
-    // component to keep loading on its own until it runs out of pages,
-    // rather than needing further (unnatural) trigger calls.
     mockedFetchCatalogPage.mockResolvedValueOnce({
       status: 'ok',
       result: {
@@ -178,8 +157,6 @@ describe('CatalogGrid', () => {
     expect(await screen.findByText('Page Three Movie')).toBeInTheDocument();
     expect(screen.getByText('Page One Movie')).toBeInTheDocument();
     expect(screen.getByText('Page Two Movie')).toBeInTheDocument();
-    // Three fetches total (mount + the one triggered + one auto-chained),
-    // from exactly one `.trigger()` call — no further observer events.
     expect(mockedFetchCatalogPage).toHaveBeenCalledTimes(3);
   });
 
@@ -193,7 +170,6 @@ describe('CatalogGrid', () => {
 
     lastObserver().trigger(true);
 
-    // Give any errant async fetch a chance to fire before asserting it didn't.
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenCalledTimes(1);
     });
@@ -243,9 +219,6 @@ describe('CatalogGrid', () => {
 
     render(<CatalogGrid mediaType="movies" />);
 
-    // findByRole('status') alone would risk matching the transient loading
-    // region present at mount instead — find the actual message text first,
-    // then confirm it lives inside a live region.
     const message = await screen.findByText('No items found.');
     expect(message.closest('[role="status"]')).not.toBeNull();
   });
@@ -280,9 +253,6 @@ describe('CatalogGrid', () => {
   });
 
   it('renders an ok page with no "stale" affordance, indistinguishable from a fresh one', async () => {
-    // ADR 0015: a page served from the stale-while-error fallback is a
-    // plain 'ok' outcome, identical in shape to a freshly-fetched one — the
-    // grid has no way to tell the two apart and must never try to.
     mockedFetchCatalogPage.mockResolvedValueOnce({
       status: 'ok',
       result: {
@@ -337,10 +307,6 @@ describe('CatalogGrid', () => {
         hasMore: false,
       },
     });
-    // CatalogPage renders <CatalogGrid key={mediaType} .../> — a changed key
-    // forces React to unmount the old instance and mount a new one, which is
-    // what actually resets state here (not an internal effect). Rerendering
-    // with a different `key` reproduces that from the test.
     const { rerender } = render(
       <CatalogGrid key="movies" mediaType="movies" />,
     );
@@ -383,18 +349,11 @@ describe('CatalogGrid', () => {
       expect(mockedFetchCatalogPage).toHaveBeenCalledTimes(1);
     });
 
-    // The sentinel intersecting while the first request is still pending
-    // must not trigger a second, overlapping fetch.
     lastObserver().trigger(true);
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenCalledTimes(1);
     });
 
-    // hasMore: false — this test is about the in-flight guard, not about
-    // what happens once the page settles. The earlier trigger(true) left
-    // the sentinel's tracked intersection state as "intersecting", so a
-    // true here would (correctly, per the back-to-back-loading fix above)
-    // chain into a further, unmocked fetch this test isn't concerned with.
     resolveFirst({
       status: 'ok',
       result: { items: [item()], page: 1, hasMore: false },
@@ -777,11 +736,6 @@ describe('CatalogGrid', () => {
   });
 
   it('sends an explicit null filter value rather than omitting it, alongside a sort', async () => {
-    // null is CatalogPage's definite "no value selected" for that field
-    // (e.g. a deselected chip) and must reach fetchCatalogPage as an
-    // explicit value, not be collapsed into "not mentioned" —
-    // CatalogService relies on that distinction to actually clear a
-    // previously-chosen filter rather than falling back to it.
     mockedFetchCatalogPage.mockResolvedValueOnce({
       status: 'ok',
       result: { items: [item()], page: 1, hasMore: true },
@@ -1119,11 +1073,6 @@ describe('CatalogGrid', () => {
         hasMore: false,
       },
     });
-    // CatalogPage renders <CatalogGrid key={`${mediaType}:${activeSearch}`}
-    // .../> — a changed key forces React to unmount the old instance and
-    // mount a new one, which is what actually resets state here (not an
-    // internal effect). Rerendering with a different `key` reproduces that
-    // from the test, mirroring the media-type remount test above.
     const { rerender } = render(
       <CatalogGrid key="movies:" mediaType="movies" search="" />,
     );

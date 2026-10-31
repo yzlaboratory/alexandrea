@@ -11,7 +11,6 @@ import { textField } from './forms';
 
 interface ForgotPasswordFormProps {
   readonly onRequested: (email: string) => void;
-  /** The reset-request call, injected so the form is testable without the network. */
   readonly submit: (email: string) => Promise<void>;
 }
 

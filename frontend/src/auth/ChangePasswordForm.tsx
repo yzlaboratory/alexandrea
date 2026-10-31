@@ -18,7 +18,6 @@ import {
 
 interface ChangePasswordFormProps {
   readonly onChanged: () => void;
-  /** The change-password call, injected so the form is testable without the network. */
   readonly submit: (
     currentPassword: string,
     newPassword: string,
@@ -74,8 +73,6 @@ function ChangePasswordForm({
         label="New password"
         autoComplete="new-password"
         required
-        // Client-side hint mirrors the server policy; the server is the source
-        // of truth and re-validates.
         slotProps={{
           htmlInput: {
             minLength: MIN_PASSWORD_LENGTH,

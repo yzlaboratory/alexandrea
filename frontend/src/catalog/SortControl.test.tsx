@@ -56,9 +56,6 @@ describe('SortControl', () => {
     const onChange = vi.fn();
     render(<SortControl sortKey="title" direction="asc" onChange={onChange} />);
 
-    // MUI's exclusive ToggleButtonGroup reports null for re-clicking the
-    // already-selected button — this pins that onChange is not called with
-    // a nonsensical null direction in that case.
     await user.click(screen.getByLabelText('Ascending'));
 
     expect(onChange).not.toHaveBeenCalled();
@@ -86,9 +83,6 @@ describe('SortControl', () => {
       />,
     );
 
-    // MUI's select renders as a div[role=combobox], not a native <select>,
-    // so it signals disabled via aria-disabled rather than the real
-    // disabled attribute jest-dom's toBeDisabled() checks for.
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveAttribute(
       'aria-disabled',
       'true',

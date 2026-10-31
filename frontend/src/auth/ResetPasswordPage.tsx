@@ -22,8 +22,6 @@ function ResetPasswordPage(): ReactNode {
 
 type Step = 'form' | 'reset' | 'rejected';
 
-// A reset link is consumed by user-triggered submission (not on display, unlike
-// verification), so the step lives here rather than in an Effect.
 function ResetFlow({ token }: { token: string }): ReactNode {
   const [step, setStep] = useState<Step>('form');
 

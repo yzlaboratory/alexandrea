@@ -12,7 +12,6 @@ import { textField } from './forms';
 
 interface ChangeEmailFormProps {
   readonly onRequested: (newEmail: string) => void;
-  /** The change-email request call, injected so the form is testable without the network. */
   readonly submit: (
     currentPassword: string,
     newEmail: string,

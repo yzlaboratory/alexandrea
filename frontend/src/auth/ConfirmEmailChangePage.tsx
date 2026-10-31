@@ -26,18 +26,12 @@ function ConfirmEmailChangePage(): ReactNode {
   );
 }
 
-// Resolving a token on display is a genuine "fetch because shown" Effect (stack.md).
 function TokenConfirmation({ token }: { readonly token: string }): ReactNode {
   const [outcome, setOutcome] = useState<ConfirmEmailChangeOutcome | null>(
     null,
   );
   const requestedToken = useRef<string | null>(null);
 
-  // confirmEmailChange() spends a single-use token, so the POST must fire
-  // exactly once. A ref dedupes StrictMode's double-invoke (the second call
-  // would 410 against the just-consumed token and wrongly show a rejected
-  // link); the in-closure token also guards against a stale result if the
-  // token ever changed.
   useEffect(() => {
     if (requestedToken.current === token) return;
     requestedToken.current = token;

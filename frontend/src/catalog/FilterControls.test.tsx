@@ -81,8 +81,6 @@ describe('FilterControls', () => {
     expect(screen.getByRole('combobox', { name: 'Genre' })).toHaveTextContent(
       'Action',
     );
-    // "Action" appears twice: once as the dropdown's selected display value,
-    // once as the chip's label.
     expect(screen.getAllByText('Action')).toHaveLength(2);
   });
 
@@ -175,7 +173,6 @@ describe('FilterControls', () => {
     );
     await user.click(screen.getByRole('option', { name: 'English' }));
 
-    // The genre control is unaffected by changing the other field.
     expect(onFilterChange).toHaveBeenCalledExactlyOnceWith(
       'originalLanguage',
       'en',
@@ -337,9 +334,6 @@ describe('FilterControls', () => {
       />,
     );
 
-    // MUI's select renders as a div[role=combobox], not a native <select>,
-    // so it signals disabled via aria-disabled rather than the real
-    // disabled attribute jest-dom's toBeDisabled() checks for.
     expect(screen.getByRole('combobox', { name: 'Genre' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -465,9 +459,6 @@ describe('FilterControls', () => {
 
     await user.type(screen.getByLabelText('Min'), '90');
 
-    // Not fired yet — even though two keystrokes landed, the debounce
-    // hasn't settled, and no malformed intermediate value like "9," ever
-    // reaches the caller.
     expect(onFilterChange).not.toHaveBeenCalled();
 
     await waitFor(() => {

@@ -14,10 +14,6 @@ const mockedFetchCatalogPreference = vi.mocked(
   catalogApi.fetchCatalogPreference,
 );
 
-// What CatalogPage sends once its persisted preference has loaded and no
-// filter has ever been touched — every known field explicitly cleared,
-// not omitted, the same "always manages every field" contract the single
-// genre field had before generalizing past it.
 const NO_FILTERS_SENT = {
   genre: null,
   originalLanguage: null,
@@ -146,9 +142,6 @@ describe('CatalogPage', () => {
       'blade runner{Enter}',
     );
 
-    // The still-default sort/filters ride along with the search — the
-    // backend (not CatalogGrid) decides per media type which of them its
-    // search endpoint can honor (issue 47) and drops the rest.
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenCalledWith(
         'movies',
@@ -185,8 +178,6 @@ describe('CatalogPage', () => {
     render(<CatalogPage mediaType="movies" />);
     await screen.findByLabelText('Descending');
 
-    // Typed without a trailing Enter — this exercises the plain debounce
-    // path rather than the immediate-commit-on-Enter shortcut above.
     await user.type(
       screen.getByRole('textbox', { name: /search movies/i }),
       'blade runner',
@@ -545,10 +536,6 @@ describe('CatalogPage', () => {
         },
       );
     });
-    // The genre chip survives selecting the unrelated original-language
-    // control — two different filter kinds combine rather than one
-    // replacing the other. "Action" appears twice: once as the genre
-    // dropdown's selected display value, once as the chip's label.
     expect(screen.getAllByText('Action')).toHaveLength(2);
   });
 
@@ -635,8 +622,6 @@ describe('CatalogPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-    // One fetch reflecting both fields cleared at once, not one per field —
-    // and the persisted sort (title/asc) survives untouched.
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenLastCalledWith(
         'movies',
@@ -682,9 +667,6 @@ describe('CatalogPage', () => {
     expect(screen.getByRole('textbox', { name: /search movies/i })).toHaveValue(
       'blade runner',
     );
-    // Search stays untouched by "Clear filters", and the just-cleared genre
-    // rides along with the search request too — same "send everything,
-    // let the backend decide" contract as every other search fetch.
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenLastCalledWith(
         'movies',
@@ -718,10 +700,6 @@ describe('CatalogPage', () => {
 
     await user.click(screen.getByTestId('CancelIcon'));
 
-    // null, not omitted: CatalogService distinguishes an explicit clear
-    // from "genre wasn't mentioned" (which falls back to whatever's
-    // persisted) — sending undefined here would silently resurrect the
-    // just-deselected genre server-side instead of clearing it.
     await waitFor(() => {
       expect(mockedFetchCatalogPage).toHaveBeenLastCalledWith(
         'movies',
@@ -733,12 +711,6 @@ describe('CatalogPage', () => {
       );
     });
   });
-
-  // --- Issue 47: a search disables the sort/filter fields ADR 0018's
-  // "Behavior under active text search" table says the provider's search
-  // endpoint can't honor, shows a "not available while searching" note on
-  // the affected controls, and restores their exact prior values once the
-  // search clears.
 
   it('a Movies search disables genre and sort with a note, and clearing it restores the exact prior values', async () => {
     const user = (await import('@testing-library/user-event')).default.setup();
@@ -790,7 +762,6 @@ describe('CatalogPage', () => {
     expect(
       screen.getAllByText('Not available while searching').length,
     ).toBeGreaterThan(0);
-    // The prior values are preserved, not reset, while locked.
     expect(screen.getByRole('combobox', { name: 'Genre' })).toHaveTextContent(
       'Action',
     );

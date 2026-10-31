@@ -21,11 +21,6 @@ function renderAt(path: string): void {
 }
 
 describe('App routing', () => {
-  // App owns SessionProvider internally (LoginPage needs it outside
-  // RequireAuth too), so every render here triggers a real session lookup —
-  // stubbed anonymous by default, which is the right starting state for all
-  // of these routes. Individual tests can queue further mockResolvedValueOnce
-  // responses on top of this default for subsequent requests.
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -50,9 +45,6 @@ describe('App routing', () => {
   it('shows no catalog or user data surfaces on the landing page', () => {
     renderAt('/');
 
-    // The pitch may use the words "watchlist"/"library", but there must be no
-    // actual user-data surface: no rendered lists/grids of items and no
-    // session affordances (logout) reachable without auth.
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     expect(
@@ -96,8 +88,6 @@ describe('App routing', () => {
     document.cookie = 'XSRF-TOKEN=test-token';
     renderAt('/books/library');
 
-    // RequireAuth's own redirect — not a fabricated location.state — is what
-    // carries the destination through to here.
     await screen.findByRole('heading', { name: /log in/i });
 
     fetchMock.mockResolvedValueOnce(
@@ -131,11 +121,6 @@ describe('App routing', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Catalog' }));
 
-    // Distinguishing content only the real CatalogPage renders — not just
-    // "some route matched" (CatalogPlaceholder renders neither) — proving
-    // /:mediaType/catalog's higher route specificity actually beats
-    // /:mediaType/:surface for this click, the same precedence App.tsx's
-    // route comment documents.
     expect(
       await screen.findByRole('heading', { level: 1, name: /movies catalog/i }),
     ).toBeInTheDocument();

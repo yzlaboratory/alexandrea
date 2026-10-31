@@ -14,7 +14,6 @@ type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
 interface SessionState {
   user: SessionUser | null;
   status: SessionStatus;
-  /** Re-fetches the session — called after a successful login or logout. */
   refresh: () => Promise<void>;
 }
 
@@ -37,9 +36,6 @@ export function SessionProvider({ children }: SessionProviderProps): ReactNode {
     applySession(await fetchSession());
   }, [applySession]);
 
-  // Fetch-on-display: resolve who's logged in as soon as the app mounts.
-  // Guards against a late-resolving fetch (e.g. Strict Mode's dev-only
-  // double-invoke) clobbering state from a fetch that started more recently.
   useEffect(() => {
     let cancelled = false;
     void fetchSession().then((session) => {
