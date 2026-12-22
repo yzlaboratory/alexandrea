@@ -61,6 +61,7 @@ dependencies {
     // instance profile in prod (ADR 0023) via the SDK's default chain.
     implementation("software.amazon.awssdk:sesv2")
     implementation("software.amazon.awssdk:sqs")
+    implementation("software.amazon.awssdk:ssm")
 
     // --- Catalog: TMDB client + cache (ADR 0001, ADR 0007, ADR 0026) ---------
     // Boot 4 modularised RestClient autoconfiguration out of
