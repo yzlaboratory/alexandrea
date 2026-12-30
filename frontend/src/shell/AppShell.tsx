@@ -19,10 +19,10 @@ import {
 import { logout, switchMediaType } from '../auth/authApi';
 import { useSession } from '../auth/SessionContext';
 
-const MEDIA_TYPES = ['movies', 'tv', 'books', 'games'] as const;
-const SURFACES = ['watchlist', 'library'] as const;
+export const MEDIA_TYPES = ['movies', 'tv', 'books', 'games'] as const;
+const SURFACES = ['catalog', 'watchlist', 'library'] as const;
 
-type MediaType = (typeof MEDIA_TYPES)[number];
+export type MediaType = (typeof MEDIA_TYPES)[number];
 type Surface = (typeof SURFACES)[number];
 
 const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
@@ -33,11 +33,12 @@ const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
 };
 
 const SURFACE_LABELS: Record<Surface, string> = {
+  catalog: 'Catalog',
   watchlist: 'Watchlist',
   library: 'Library',
 };
 
-function isMediaType(value: string | undefined): value is MediaType {
+export function isMediaType(value: string | undefined): value is MediaType {
   return MEDIA_TYPES.includes(value as MediaType);
 }
 
@@ -45,10 +46,6 @@ function isSurface(value: string | undefined): value is Surface {
   return SURFACES.includes(value as Surface);
 }
 
-// This shell also wraps /account (no :mediaType/:surface in that URL at all),
-// plus a stale bookmark or typo could put an unrecognized segment in either
-// param — neither should crash the tabs, so each dimension falls back to a
-// sane default for the *other* tab row's links.
 function AppShell(): ReactNode {
   const params = useParams<{ mediaType: string; surface: string }>();
   const mediaType = params.mediaType;

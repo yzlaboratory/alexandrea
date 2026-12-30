@@ -22,7 +22,7 @@ function ForgotPasswordPage(): ReactNode {
   );
 }
 
-function RequestSentPanel({ email }: { email: string }): ReactNode {
+function RequestSentPanel({ email }: { readonly email: string }): ReactNode {
   return (
     <AuthPanel title="Check your email">
       <Typography>

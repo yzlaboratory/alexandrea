@@ -12,10 +12,8 @@ import { SessionProvider } from './auth/SessionContext';
 import AppShell from './shell/AppShell';
 import AccountPage from './shell/AccountPage';
 import CatalogPlaceholder from './shell/CatalogPlaceholder';
+import CatalogSurfaceRoute from './shell/CatalogSurfaceRoute';
 
-// SessionProvider lives here, not in main.tsx: LoginPage reads it directly
-// (to refresh after a successful login) even though it sits outside
-// RequireAuth, so every route App renders needs it in scope.
 function App(): ReactNode {
   return (
     <SessionProvider>
@@ -32,6 +30,10 @@ function App(): ReactNode {
         />
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
+            <Route
+              path="/:mediaType/catalog"
+              element={<CatalogSurfaceRoute />}
+            />
             <Route
               path="/:mediaType/:surface"
               element={<CatalogPlaceholder />}

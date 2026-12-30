@@ -57,7 +57,7 @@ These are outside this repo and gate a live deployment:
    aws ssm put-parameter --overwrite --type SecureString \
      --name /alexandrea/prod/session-signing-key --value "$(openssl rand -base64 48)"
    ```
-   (Repeat for `csrf-token-signing-key`, `loki-write-token`, `admin-password`.)
+   (Repeat for `csrf-token-signing-key`, `loki-write-token`, `admin-password`, and the catalog credentials `alexandrea.catalog.tmdb.api-key`, `alexandrea.catalog.igdb.client-id`, `alexandrea.catalog.igdb.client-secret`.)
    Terraform ignores changes to these values, so they never enter state or git.
 3. **SES sandbox exit.** Once the DKIM CNAMEs validate, request production access
    for SES in eu-central-1 (24–48h AWS review). Until then SES only sends to

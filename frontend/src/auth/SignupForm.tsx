@@ -17,9 +17,8 @@ import {
 } from './forms';
 
 interface SignupFormProps {
-  onAccepted: (email: string) => void;
-  /** The signup call, injected so the form is testable without the network. */
-  submit: (email: string, password: string) => Promise<SignupOutcome>;
+  readonly onAccepted: (email: string) => void;
+  readonly submit: (email: string, password: string) => Promise<SignupOutcome>;
 }
 
 type FormError = string | null;
@@ -66,8 +65,6 @@ function SignupForm({ onAccepted, submit }: SignupFormProps): ReactNode {
         label="Password"
         autoComplete="new-password"
         required
-        // Client-side hint mirrors the server policy; the server is the source
-        // of truth and re-validates.
         slotProps={{
           htmlInput: {
             minLength: MIN_PASSWORD_LENGTH,

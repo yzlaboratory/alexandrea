@@ -20,7 +20,6 @@ interface ResetPasswordFormProps {
   readonly token: string;
   readonly onReset: () => void;
   readonly onRejected: () => void;
-  /** The reset-submit call, injected so the form is testable without the network. */
   readonly submit: (
     token: string,
     newPassword: string,
@@ -74,8 +73,6 @@ function ResetPasswordForm({
         label="New password"
         autoComplete="new-password"
         required
-        // Client-side hint mirrors the server policy; the server is the source
-        // of truth and re-validates.
         slotProps={{
           htmlInput: {
             minLength: MIN_PASSWORD_LENGTH,

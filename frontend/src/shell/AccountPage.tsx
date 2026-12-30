@@ -5,8 +5,6 @@ import ChangePasswordForm from '../auth/ChangePasswordForm';
 import ChangeEmailForm from '../auth/ChangeEmailForm';
 
 function AccountPage(): ReactNode {
-  // Bumping a form's key remounts it, clearing its uncontrolled fields —
-  // simpler than lifting the field values into state just to reset them.
   const [changeCount, setChangeCount] = useState(0);
   const [emailChangeCount, setEmailChangeCount] = useState(0);
   const [requestedEmail, setRequestedEmail] = useState<string | null>(null);

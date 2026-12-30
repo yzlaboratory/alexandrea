@@ -67,8 +67,6 @@ describe('authApi', () => {
   });
 
   it('does not mislabel a generic validation 400 as a password problem', async () => {
-    // A malformed-email 400 carries no password-policy marker, so the form must
-    // fall back to the generic error rather than blaming the password length.
     fetchMock.mockResolvedValueOnce(response(400, { type: 'about:blank' }));
     expect(await signup('bad-email', 'a-good-long-password')).toEqual({
       status: 'error',

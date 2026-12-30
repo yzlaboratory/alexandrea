@@ -4,9 +4,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-// ESLint 9 flat config. Prettier handles formatting; ESLint handles correctness.
-// The two are kept disjoint — no eslint-plugin-prettier, no eslint-config-prettier
-// rule clashes to chase.
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'node_modules'] },
   {

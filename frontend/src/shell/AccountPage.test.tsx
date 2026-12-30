@@ -12,9 +12,6 @@ vi.mock('../auth/authApi', () => ({
 const mockedChangePassword = vi.mocked(authApi.changePassword);
 const mockedRequestEmailChange = vi.mocked(authApi.requestEmailChange);
 
-// AccountPage hosts two forms that each have their own "Current password"
-// field, so queries scope to the form under its heading rather than using an
-// ambiguous page-wide label lookup.
 function formNamed(heading: RegExp): HTMLElement {
   const form = screen.getByRole('heading', { name: heading }).closest('form');
   if (form === null)

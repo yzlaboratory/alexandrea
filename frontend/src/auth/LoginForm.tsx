@@ -13,7 +13,6 @@ import { textField } from './forms';
 interface LoginFormProps {
   readonly onAuthenticated: (lastMediaType: string | null) => void;
   readonly onUnverified: (email: string) => void;
-  /** The login call, injected so the form is testable without the network. */
   readonly submit: (email: string, password: string) => Promise<LoginOutcome>;
 }
 

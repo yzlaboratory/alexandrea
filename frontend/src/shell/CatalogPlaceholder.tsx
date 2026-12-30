@@ -3,9 +3,7 @@ import { Typography } from '@mui/material';
 
 function CatalogPlaceholder(): ReactNode {
   return (
-    <Typography color="text.secondary">
-      Browsing arrives in a later slice.
-    </Typography>
+    <Typography color="text.secondary">Nothing to show here yet.</Typography>
   );
 }
 

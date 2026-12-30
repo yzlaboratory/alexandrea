@@ -17,8 +17,6 @@ function LoginPage(): ReactNode {
   const location = useLocation();
 
   async function goToApp(lastMediaType: string | null): Promise<void> {
-    // The session cookie is already set by the login response; refresh the
-    // context so RequireAuth sees 'authenticated' before it re-renders.
     await refresh();
     const from = (location.state as { from?: string } | null)?.from;
     void navigate(from ?? defaultLandingPath(lastMediaType), { replace: true });

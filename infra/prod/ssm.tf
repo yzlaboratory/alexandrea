@@ -7,6 +7,9 @@ locals {
     "loki-write-token",       # Grafana Cloud Loki tenant write token (Alloy)
     "csrf-token-signing-key", # Spring Security CSRF token signing key
     "admin-password",         # admin-endpoint password
+    "alexandrea.catalog.tmdb.api-key",
+    "alexandrea.catalog.igdb.client-id",
+    "alexandrea.catalog.igdb.client-secret",
   ]
 }
 
