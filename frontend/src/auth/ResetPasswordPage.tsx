@@ -22,7 +22,7 @@ function ResetPasswordPage(): ReactNode {
 
 type Step = 'form' | 'reset' | 'rejected';
 
-function ResetFlow({ token }: { token: string }): ReactNode {
+function ResetFlow({ token }: { readonly token: string }): ReactNode {
   const [step, setStep] = useState<Step>('form');
 
   switch (step) {

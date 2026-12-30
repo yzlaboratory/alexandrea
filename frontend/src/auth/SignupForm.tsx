@@ -17,8 +17,8 @@ import {
 } from './forms';
 
 interface SignupFormProps {
-  onAccepted: (email: string) => void;
-  submit: (email: string, password: string) => Promise<SignupOutcome>;
+  readonly onAccepted: (email: string) => void;
+  readonly submit: (email: string, password: string) => Promise<SignupOutcome>;
 }
 
 type FormError = string | null;

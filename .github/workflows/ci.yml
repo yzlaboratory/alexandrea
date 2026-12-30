@@ -77,35 +77,41 @@ jobs:
           if-no-files-found: error
 
   sonar:
-    name: sonar
+    name: SonarQube Cloud
     needs: [frontend, backend]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     runs-on: ubuntu-latest
-    # Reads the token into env so it can gate the steps below: without it, every
-    # step skips and the job goes green — Sonar never blocks a PR until the token
-    # is configured (ADR 0022 secret SONAR_TOKEN).
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - if: env.SONAR_TOKEN == ''
-        run: echo "SONAR_TOKEN not set — skipping Sonar scan. Add it in repo secrets to enable the gate." >> "$GITHUB_STEP_SUMMARY"
-
       # fetch-depth 0 so Sonar can attribute new vs legacy code by git blame.
-      - if: env.SONAR_TOKEN != ''
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - if: env.SONAR_TOKEN != ''
+      - name: Require SONAR_TOKEN on main
+        if: github.event_name == 'push' && env.SONAR_TOKEN == ''
+        run: |
+          echo "::error::SONAR_TOKEN is required on main so the SonarQube quality gate blocks merges"
+          exit 1
+
+      - name: Download frontend coverage
+        if: env.SONAR_TOKEN != ''
         uses: actions/download-artifact@v4
         with:
           name: frontend-coverage
           path: frontend/coverage
 
-      - if: env.SONAR_TOKEN != ''
+      - name: Download backend build
+        if: env.SONAR_TOKEN != ''
         uses: actions/download-artifact@v4
         with:
           name: backend-build
           path: backend/build
 
-      - if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v6
+      - name: SonarQube Cloud scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true

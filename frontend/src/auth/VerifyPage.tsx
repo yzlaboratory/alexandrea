@@ -37,7 +37,7 @@ function VerifyPage(): ReactNode {
   );
 }
 
-function TokenVerification({ token }: { token: string }): ReactNode {
+function TokenVerification({ token }: { readonly token: string }): ReactNode {
   const [outcome, setOutcome] = useState<VerifyOutcome | null>(null);
   const requestedToken = useRef<string | null>(null);
 

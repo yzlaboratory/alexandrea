@@ -4,7 +4,7 @@ import { resendVerification } from './authApi';
 import AuthPanel from './AuthPanel';
 
 interface CheckEmailPanelProps {
-  email: string;
+  readonly email: string;
 }
 
 type ResendState = 'idle' | 'sent' | 'error';
